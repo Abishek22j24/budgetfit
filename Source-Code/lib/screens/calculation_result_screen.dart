@@ -9,6 +9,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../utils/currency_formatter.dart';
 import '../utils/responsive_padding.dart';
+import '../widgets/expense_breakdown_chart.dart';
 import '../widgets/financial_summary_card.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/ratio_interpretation_card.dart';
@@ -192,7 +193,20 @@ class _CalculationResultScreenState extends State<CalculationResultScreen> {
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   const SectionHeading(
-                    title: 'Expense Breakdown',
+                    title: 'Food Expense Breakdown',
+                    subtitle: 'Share of groceries versus dining expenses',
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  ExpenseBreakdownChart(
+                    groceryExpenses: result.groceryExpenses,
+                    diningExpenses: result.diningExpenses,
+                    totalFoodExpenditure: result.totalFoodExpenditure,
+                    grocerySharePercent: result.grocerySharePercent,
+                    diningSharePercent: result.diningSharePercent,
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  const SectionHeading(
+                    title: 'Detailed Amounts',
                     subtitle: 'Amounts entered for this monthly calculation',
                   ),
                   const SizedBox(height: AppSpacing.sm),
