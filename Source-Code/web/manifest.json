@@ -1,0 +1,11 @@
+{
+  "name": "BUDGETFIT",
+  "short_name": "BUDGETFIT",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0F766E",
+  "theme_color": "#0F766E",
+  "description": "Household Food Cost Ratio tracker for monthly income, groceries, and dining expenses.",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false
+}
