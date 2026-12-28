@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'core/app_constants.dart';
-import 'screens/home_screen.dart';
+import 'screens/main_shell_screen.dart';
 import 'theme/app_theme.dart';
 
 class BudgetFitApp extends StatelessWidget {
@@ -15,7 +15,7 @@ class BudgetFitApp extends StatelessWidget {
       themeMode: ThemeMode.system,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      home: const HomeScreen(),
+      home: const MainShellScreen(),
     );
   }
 }
