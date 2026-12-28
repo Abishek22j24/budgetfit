@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/app_constants.dart';
 import '../models/food_cost_record.dart';
 import '../services/calculation_storage_service.dart';
 import '../services/database_service.dart';
@@ -29,8 +30,6 @@ class HistoryScreen extends StatefulWidget {
 }
 
 class _HistoryScreenState extends State<HistoryScreen> {
-  static const double _maxContentWidth = 880;
-
   List<FoodCostRecord> _records = const [];
   bool _isLoading = true;
   bool _isDeleting = false;
@@ -330,7 +329,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
         padding: ResponsivePadding.screen(context),
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: _maxContentWidth),
+            constraints: const BoxConstraints(
+            maxWidth: AppConstants.maxWideContentWidth,
+          ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

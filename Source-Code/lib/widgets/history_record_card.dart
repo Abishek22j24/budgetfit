@@ -106,6 +106,7 @@ class HistoryRecordCard extends StatelessWidget {
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: badgeColor,
                           fontWeight: FontWeight.w700,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                     ),

@@ -127,24 +127,28 @@ class DashboardHeader extends StatelessWidget {
               Positioned(
                 top: -36,
                 right: -28,
-                child: Container(
-                  width: 140,
-                  height: 140,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppColors.white.withValues(alpha: 0.08),
+                child: ExcludeSemantics(
+                  child: Container(
+                    width: 140,
+                    height: 140,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppColors.white.withValues(alpha: 0.08),
+                    ),
                   ),
                 ),
               ),
               Positioned(
                 bottom: -48,
                 right: 52,
-                child: Container(
-                  width: 110,
-                  height: 110,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppColors.white.withValues(alpha: 0.05),
+                child: ExcludeSemantics(
+                  child: Container(
+                    width: 110,
+                    height: 110,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppColors.white.withValues(alpha: 0.05),
+                    ),
                   ),
                 ),
               ),

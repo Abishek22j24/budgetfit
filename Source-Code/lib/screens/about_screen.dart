@@ -12,8 +12,6 @@ import '../widgets/section_heading.dart';
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
 
-  static const double _maxAboutWidth = 880;
-
   static const List<AppTagItem> _overviewTags = [
     AppTagItem(
       icon: Icons.category_outlined,
@@ -65,7 +63,9 @@ class AboutScreen extends StatelessWidget {
       padding: ResponsivePadding.screen(context),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: _maxAboutWidth),
+          constraints: const BoxConstraints(
+            maxWidth: AppConstants.maxWideContentWidth,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

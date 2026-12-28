@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/app_constants.dart';
 import '../models/food_cost_record.dart';
 import '../services/calculation_storage_service.dart';
 import '../services/database_service.dart';
@@ -29,8 +30,6 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
-  static const double _maxDashboardWidth = 1040;
-
   FoodCostRecord? _latestRecord;
   bool _isLoading = true;
   String? _errorMessage;
@@ -112,7 +111,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
         padding: ResponsivePadding.screen(context),
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: _maxDashboardWidth),
+            constraints: const BoxConstraints(
+            maxWidth: AppConstants.maxDashboardWidth,
+          ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

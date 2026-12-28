@@ -11,4 +11,6 @@ class AppConstants {
       'across groceries and dining in Indian Rupees (₹).';
 
   static const double maxContentWidth = 640;
+  static const double maxWideContentWidth = 880;
+  static const double maxDashboardWidth = 1040;
 }

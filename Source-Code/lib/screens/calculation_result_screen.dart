@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/app_constants.dart';
 import '../models/food_cost_record.dart';
 import '../models/food_cost_result.dart';
 import '../services/calculation_storage_service.dart';
@@ -36,7 +37,6 @@ class CalculationResultScreen extends StatefulWidget {
 }
 
 class _CalculationResultScreenState extends State<CalculationResultScreen> {
-  static const double _maxContentWidth = 880;
   static const FoodCostInterpreterService _interpreter =
       FoodCostInterpreterService();
 
@@ -151,7 +151,9 @@ class _CalculationResultScreenState extends State<CalculationResultScreen> {
           padding: ResponsivePadding.screen(context),
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: _maxContentWidth),
+              constraints: const BoxConstraints(
+            maxWidth: AppConstants.maxWideContentWidth,
+          ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -390,6 +392,7 @@ class _RatioHeroCard extends StatelessWidget {
               color: AppColors.white,
               fontWeight: FontWeight.w800,
               letterSpacing: -1,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
           const SizedBox(height: AppSpacing.xs),

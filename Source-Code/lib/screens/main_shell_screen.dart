@@ -13,9 +13,13 @@ class MainShellScreen extends StatefulWidget {
   State<MainShellScreen> createState() => _MainShellScreenState();
 }
 
-class _MainShellScreenState extends State<MainShellScreen> {
+class _MainShellScreenState extends State<MainShellScreen>
+    with SingleTickerProviderStateMixin {
   int _currentIndex = 0;
   int _dataVersion = 0;
+
+  late final AnimationController _tabTransitionController;
+  late final Animation<double> _tabFadeAnimation;
 
   static const int _dashboardTabIndex = 0;
   static const int _calculateTabIndex = 1;
@@ -51,6 +55,26 @@ class _MainShellScreenState extends State<MainShellScreen> {
     ),
   ];
 
+  @override
+  void initState() {
+    super.initState();
+    _tabTransitionController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 180),
+      value: 1,
+    );
+    _tabFadeAnimation = CurvedAnimation(
+      parent: _tabTransitionController,
+      curve: Curves.easeOut,
+    );
+  }
+
+  @override
+  void dispose() {
+    _tabTransitionController.dispose();
+    super.dispose();
+  }
+
   void _onDataChanged() {
     setState(() {
       _dataVersion++;
@@ -67,6 +91,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
         _dataVersion++;
       }
     });
+    _tabTransitionController.forward(from: 0);
   }
 
   @override
@@ -90,9 +115,12 @@ class _MainShellScreenState extends State<MainShellScreen> {
         title: Text(_titles[_currentIndex]),
       ),
       body: SafeArea(
-        child: IndexedStack(
-          index: _currentIndex,
-          children: screens,
+        child: FadeTransition(
+          opacity: _tabFadeAnimation,
+          child: IndexedStack(
+            index: _currentIndex,
+            children: screens,
+          ),
         ),
       ),
       bottomNavigationBar: DecoratedBox(
