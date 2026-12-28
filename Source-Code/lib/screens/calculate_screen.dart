@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../core/app_constants.dart';
@@ -245,7 +245,8 @@ class _CalculateScreenState extends State<CalculateScreen> {
 
                               if (isCompact) {
                                 return Column(
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
                                   children: [
                                     PrimaryButton(
                                       label: 'Calculate',

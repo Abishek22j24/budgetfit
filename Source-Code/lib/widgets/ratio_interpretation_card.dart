@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/food_cost_interpretation.dart';
 import '../theme/app_colors.dart';
@@ -181,9 +181,8 @@ class _TierScaleBar extends StatelessWidget {
                 Text(
                   shortLabel,
                   style: theme.textTheme.labelSmall?.copyWith(
-                    color: isActive
-                        ? visual.color
-                        : colorScheme.onSurfaceVariant,
+                    color:
+                        isActive ? visual.color : colorScheme.onSurfaceVariant,
                     fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
                   ),
                 ),
