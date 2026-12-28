@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../models/food_cost_result.dart';
+import '../services/food_cost_interpreter_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../utils/currency_formatter.dart';
 import '../utils/responsive_padding.dart';
 import '../widgets/financial_summary_card.dart';
 import '../widgets/primary_button.dart';
+import '../widgets/ratio_interpretation_card.dart';
 import '../widgets/section_heading.dart';
 
 class CalculationResultScreen extends StatelessWidget {
@@ -20,6 +22,8 @@ class CalculationResultScreen extends StatelessWidget {
   final VoidCallback? onBackToCalculator;
 
   static const double _maxContentWidth = 880;
+  static const FoodCostInterpreterService _interpreter =
+      FoodCostInterpreterService();
 
   void _handleBack(BuildContext context) {
     if (onBackToCalculator != null) {
@@ -33,10 +37,10 @@ class CalculationResultScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final colorScheme = Theme.of(context).colorScheme;
     final remainingAccent =
         result.isOverIncome ? colorScheme.error : AppColors.positive;
+    final interpretation = _interpreter.interpret(result.foodCostRatio);
 
     return Scaffold(
       appBar: AppBar(
@@ -127,33 +131,13 @@ class CalculationResultScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: AppSpacing.md),
-                  Card(
-                    color: colorScheme.surfaceContainer,
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.md),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(
-                            Icons.info_outline,
-                            size: AppSpacing.iconSm + 2,
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                          const SizedBox(width: AppSpacing.sm),
-                          Expanded(
-                            child: Text(
-                              'Illustrative Note: This ratio is calculated '
-                              'directly from your monthly household income, '
-                              'grocery, and dining entries. Any interpretation '
-                              'is for illustrative awareness only.',
-                              style: theme.textTheme.bodySmall,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                  const SizedBox(height: AppSpacing.lg),
+                  const SectionHeading(
+                    title: 'Illustrative Indicator',
+                    subtitle: 'Spending band based on your entered ratio',
                   ),
+                  const SizedBox(height: AppSpacing.sm),
+                  RatioInterpretationCard(interpretation: interpretation),
                   const SizedBox(height: AppSpacing.lg),
                   PrimaryButton(
                     label: 'Back to Calculation',
