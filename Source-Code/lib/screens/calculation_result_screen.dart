@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../models/food_cost_result.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../utils/currency_formatter.dart';
@@ -11,21 +12,11 @@ import '../widgets/section_heading.dart';
 class CalculationResultScreen extends StatelessWidget {
   const CalculationResultScreen({
     super.key,
-    this.monthlyIncome = 0,
-    this.groceryExpenses = 0,
-    this.diningExpenses = 0,
-    this.totalFoodExpenditure = 0,
-    this.foodCostRatio = 0,
-    this.remainingIncome = 0,
+    required this.result,
     this.onBackToCalculator,
   });
 
-  final double monthlyIncome;
-  final double groceryExpenses;
-  final double diningExpenses;
-  final double totalFoodExpenditure;
-  final double foodCostRatio;
-  final double remainingIncome;
+  final FoodCostResult result;
   final VoidCallback? onBackToCalculator;
 
   static const double _maxContentWidth = 880;
@@ -45,7 +36,7 @@ class CalculationResultScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final remainingAccent =
-        remainingIncome < 0 ? colorScheme.error : AppColors.positive;
+        result.isOverIncome ? colorScheme.error : AppColors.positive;
 
     return Scaffold(
       appBar: AppBar(
@@ -61,9 +52,9 @@ class CalculationResultScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _RatioHeroCard(
-                    foodCostRatio: foodCostRatio,
-                    totalFoodExpenditure: totalFoodExpenditure,
-                    monthlyIncome: monthlyIncome,
+                    foodCostRatio: result.foodCostRatio,
+                    totalFoodExpenditure: result.totalFoodExpenditure,
+                    monthlyIncome: result.monthlyIncome,
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   const SectionHeading(
@@ -76,16 +67,19 @@ class CalculationResultScreen extends StatelessWidget {
                     children: [
                       FinancialSummaryCard(
                         title: 'Total Food Expenditure',
-                        value:
-                            CurrencyFormatter.formatInr(totalFoodExpenditure),
+                        value: CurrencyFormatter.formatInr(
+                          result.totalFoodExpenditure,
+                        ),
                         subtitle: 'Groceries and dining combined',
                         icon: Icons.shopping_bag_outlined,
                         accentColor: AppColors.caution,
                       ),
                       FinancialSummaryCard(
                         title: 'Remaining Income',
-                        value: CurrencyFormatter.formatInr(remainingIncome),
-                        subtitle: remainingIncome < 0
+                        value: CurrencyFormatter.formatInr(
+                          result.remainingIncome,
+                        ),
+                        subtitle: result.isOverIncome
                             ? 'Food spending exceeds monthly income'
                             : 'Available after food expenses',
                         icon: Icons.savings_outlined,
@@ -104,22 +98,30 @@ class CalculationResultScreen extends StatelessWidget {
                     children: [
                       FinancialSummaryCard(
                         title: 'Monthly Income',
-                        value: CurrencyFormatter.formatInr(monthlyIncome),
+                        value: CurrencyFormatter.formatInr(
+                          result.monthlyIncome,
+                        ),
                         subtitle: 'Household budget base',
                         icon: Icons.account_balance_outlined,
                         accentColor: colorScheme.primary,
                       ),
                       FinancialSummaryCard(
                         title: 'Grocery Expenses',
-                        value: CurrencyFormatter.formatInr(groceryExpenses),
-                        subtitle: _shareLabel(groceryExpenses),
+                        value: CurrencyFormatter.formatInr(
+                          result.groceryExpenses,
+                        ),
+                        subtitle:
+                            '${CurrencyFormatter.formatPercent(result.grocerySharePercent)} of food spend',
                         icon: Icons.local_grocery_store_outlined,
                         accentColor: colorScheme.secondary,
                       ),
                       FinancialSummaryCard(
                         title: 'Dining Expenses',
-                        value: CurrencyFormatter.formatInr(diningExpenses),
-                        subtitle: _shareLabel(diningExpenses),
+                        value: CurrencyFormatter.formatInr(
+                          result.diningExpenses,
+                        ),
+                        subtitle:
+                            '${CurrencyFormatter.formatPercent(result.diningSharePercent)} of food spend',
                         icon: Icons.restaurant_outlined,
                         accentColor: AppColors.deepBlueLight,
                       ),
@@ -166,14 +168,6 @@ class CalculationResultScreen extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  String _shareLabel(double expense) {
-    if (totalFoodExpenditure <= 0) {
-      return '0.0% of food spend';
-    }
-    final share = (expense / totalFoodExpenditure) * 100;
-    return '${CurrencyFormatter.formatPercent(share)} of food spend';
   }
 }
 

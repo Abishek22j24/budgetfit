@@ -81,14 +81,7 @@ class _CalculateScreenState extends State<CalculateScreen> {
 
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => CalculationResultScreen(
-          monthlyIncome: result.monthlyIncome,
-          groceryExpenses: result.groceryExpenses,
-          diningExpenses: result.diningExpenses,
-          totalFoodExpenditure: result.totalFoodExpenditure,
-          foodCostRatio: result.foodCostRatio,
-          remainingIncome: result.remainingIncome,
-        ),
+        builder: (_) => CalculationResultScreen(result: result),
       ),
     );
   }
