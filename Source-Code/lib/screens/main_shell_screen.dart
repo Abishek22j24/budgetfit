@@ -17,6 +17,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
   int _currentIndex = 0;
   int _dataVersion = 0;
 
+  static const int _dashboardTabIndex = 0;
   static const int _calculateTabIndex = 1;
   static const int _historyTabIndex = 2;
 
@@ -62,7 +63,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
     }
     setState(() {
       _currentIndex = index;
-      if (index == _historyTabIndex) {
+      if (index == _dashboardTabIndex || index == _historyTabIndex) {
         _dataVersion++;
       }
     });
@@ -71,7 +72,10 @@ class _MainShellScreenState extends State<MainShellScreen> {
   @override
   Widget build(BuildContext context) {
     final screens = [
-      const DashboardScreen(),
+      DashboardScreen(
+        refreshToken: _dataVersion,
+        onStartCalculation: () => _onDestinationSelected(_calculateTabIndex),
+      ),
       CalculateScreen(onRecordSaved: _onDataChanged),
       HistoryScreen(
         refreshToken: _dataVersion,
