@@ -24,6 +24,7 @@ class CalculateScreen extends StatefulWidget {
 class _CalculateScreenState extends State<CalculateScreen> {
   final _formKey = GlobalKey<FormState>();
   final _calculatorService = const FoodCostCalculatorService();
+  final _scrollController = ScrollController();
 
   final _incomeController = TextEditingController();
   final _groceryController = TextEditingController();
@@ -41,6 +42,7 @@ class _CalculateScreenState extends State<CalculateScreen> {
 
   @override
   void dispose() {
+    _scrollController.dispose();
     _incomeController.dispose();
     _groceryController.dispose();
     _diningController.dispose();
@@ -51,7 +53,7 @@ class _CalculateScreenState extends State<CalculateScreen> {
   }
 
   void _unfocusAll() {
-    FocusScope.of(context).unfocus();
+    FocusManager.instance.primaryFocus?.unfocus();
   }
 
   void _handleCalculate() {
@@ -88,14 +90,21 @@ class _CalculateScreenState extends State<CalculateScreen> {
 
   void _handleReset() {
     _unfocusAll();
-    _formKey.currentState?.reset();
     _incomeController.clear();
     _groceryController.clear();
     _diningController.clear();
+    _formKey.currentState?.reset();
     if (_hasAttemptedSubmit) {
       setState(() {
         _hasAttemptedSubmit = false;
       });
+    }
+    if (_scrollController.hasClients && _scrollController.offset > 0) {
+      _scrollController.animateTo(
+        0,
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOut,
+      );
     }
   }
 
@@ -108,6 +117,7 @@ class _CalculateScreenState extends State<CalculateScreen> {
       behavior: HitTestBehavior.translucent,
       onTap: _unfocusAll,
       child: SingleChildScrollView(
+        controller: _scrollController,
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: ResponsivePadding.screen(context),
         child: Center(
