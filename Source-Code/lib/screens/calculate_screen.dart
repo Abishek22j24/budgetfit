@@ -2,14 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../core/app_constants.dart';
+import '../services/food_cost_calculator_service.dart';
 import '../theme/app_spacing.dart';
 import '../utils/currency_formatter.dart';
+import '../utils/input_validators.dart';
 import '../utils/responsive_padding.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/brand_badge.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/secondary_button.dart';
 import '../widgets/section_heading.dart';
+import 'calculation_result_screen.dart';
 
 class CalculateScreen extends StatefulWidget {
   const CalculateScreen({super.key});
@@ -20,6 +23,7 @@ class CalculateScreen extends StatefulWidget {
 
 class _CalculateScreenState extends State<CalculateScreen> {
   final _formKey = GlobalKey<FormState>();
+  final _calculatorService = const FoodCostCalculatorService();
 
   final _incomeController = TextEditingController();
   final _groceryController = TextEditingController();
@@ -28,6 +32,8 @@ class _CalculateScreenState extends State<CalculateScreen> {
   final _incomeFocus = FocusNode();
   final _groceryFocus = FocusNode();
   final _diningFocus = FocusNode();
+
+  bool _hasAttemptedSubmit = false;
 
   static final List<TextInputFormatter> _currencyFormatters = [
     FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
@@ -46,6 +52,58 @@ class _CalculateScreenState extends State<CalculateScreen> {
 
   void _unfocusAll() {
     FocusScope.of(context).unfocus();
+  }
+
+  void _handleCalculate() {
+    _unfocusAll();
+
+    if (!_hasAttemptedSubmit) {
+      setState(() {
+        _hasAttemptedSubmit = true;
+      });
+    }
+
+    final isValid = _formKey.currentState?.validate() ?? false;
+    if (!isValid) {
+      return;
+    }
+
+    final income = InputValidators.parseAmountOrZero(_incomeController.text);
+    final groceries =
+        InputValidators.parseAmountOrZero(_groceryController.text);
+    final dining = InputValidators.parseAmountOrZero(_diningController.text);
+
+    final result = _calculatorService.calculate(
+      monthlyIncome: income,
+      groceryExpenses: groceries,
+      diningExpenses: dining,
+    );
+
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => CalculationResultScreen(
+          monthlyIncome: result.monthlyIncome,
+          groceryExpenses: result.groceryExpenses,
+          diningExpenses: result.diningExpenses,
+          totalFoodExpenditure: result.totalFoodExpenditure,
+          foodCostRatio: result.foodCostRatio,
+          remainingIncome: result.remainingIncome,
+        ),
+      ),
+    );
+  }
+
+  void _handleReset() {
+    _unfocusAll();
+    _formKey.currentState?.reset();
+    _incomeController.clear();
+    _groceryController.clear();
+    _diningController.clear();
+    if (_hasAttemptedSubmit) {
+      setState(() {
+        _hasAttemptedSubmit = false;
+      });
+    }
   }
 
   @override
@@ -99,6 +157,9 @@ class _CalculateScreenState extends State<CalculateScreen> {
                     padding: const EdgeInsets.all(AppSpacing.lg),
                     child: Form(
                       key: _formKey,
+                      autovalidateMode: _hasAttemptedSubmit
+                          ? AutovalidateMode.onUserInteraction
+                          : AutovalidateMode.disabled,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -111,10 +172,10 @@ class _CalculateScreenState extends State<CalculateScreen> {
                           AppTextField(
                             controller: _incomeController,
                             focusNode: _incomeFocus,
-                            label: 'Monthly Household Income (INR)',
+                            label: 'Monthly Household Income (INR) *',
                             hint: 'e.g. 60000.00',
                             helperText:
-                                'Combined monthly take-home income of your household',
+                                'Required. Combined monthly take-home income of your household',
                             prefixIcon: Icons.account_balance_outlined,
                             prefixText: '${CurrencyFormatter.symbol} ',
                             keyboardType: const TextInputType.numberWithOptions(
@@ -122,6 +183,7 @@ class _CalculateScreenState extends State<CalculateScreen> {
                               signed: false,
                             ),
                             inputFormatters: _currencyFormatters,
+                            validator: InputValidators.validateMonthlyIncome,
                             textInputAction: TextInputAction.next,
                             onFieldSubmitted: (_) =>
                                 _groceryFocus.requestFocus(),
@@ -133,7 +195,7 @@ class _CalculateScreenState extends State<CalculateScreen> {
                             label: 'Grocery Expenses (INR)',
                             hint: 'e.g. 8500.50',
                             helperText:
-                                'Supermarket, vegetables, dairy, staples, and essentials',
+                                'Leave blank for ₹0. Supermarket, vegetables, dairy, and staples',
                             prefixIcon: Icons.local_grocery_store_outlined,
                             prefixText: '${CurrencyFormatter.symbol} ',
                             keyboardType: const TextInputType.numberWithOptions(
@@ -141,6 +203,11 @@ class _CalculateScreenState extends State<CalculateScreen> {
                               signed: false,
                             ),
                             inputFormatters: _currencyFormatters,
+                            validator: (value) =>
+                                InputValidators.validateExpense(
+                              value,
+                              fieldLabel: 'Grocery expenses',
+                            ),
                             textInputAction: TextInputAction.next,
                             onFieldSubmitted: (_) =>
                                 _diningFocus.requestFocus(),
@@ -152,7 +219,7 @@ class _CalculateScreenState extends State<CalculateScreen> {
                             label: 'Dining Expenses (INR)',
                             hint: 'e.g. 3200.00',
                             helperText:
-                                'Restaurants, cafes, takeaway, and food delivery',
+                                'Leave blank for ₹0. Restaurants, cafes, takeaway, and delivery',
                             prefixIcon: Icons.restaurant_outlined,
                             prefixText: '${CurrencyFormatter.symbol} ',
                             keyboardType: const TextInputType.numberWithOptions(
@@ -160,8 +227,13 @@ class _CalculateScreenState extends State<CalculateScreen> {
                               signed: false,
                             ),
                             inputFormatters: _currencyFormatters,
+                            validator: (value) =>
+                                InputValidators.validateExpense(
+                              value,
+                              fieldLabel: 'Dining expenses',
+                            ),
                             textInputAction: TextInputAction.done,
-                            onFieldSubmitted: (_) => _unfocusAll(),
+                            onFieldSubmitted: (_) => _handleCalculate(),
                           ),
                           const SizedBox(height: AppSpacing.xl),
                           LayoutBuilder(
@@ -176,14 +248,14 @@ class _CalculateScreenState extends State<CalculateScreen> {
                                       label: 'Calculate',
                                       icon: Icons.calculate_outlined,
                                       isExpanded: true,
-                                      onPressed: _unfocusAll,
+                                      onPressed: _handleCalculate,
                                     ),
                                     const SizedBox(height: AppSpacing.sm),
                                     SecondaryButton(
                                       label: 'Reset',
                                       icon: Icons.refresh_outlined,
                                       isExpanded: true,
-                                      onPressed: _unfocusAll,
+                                      onPressed: _handleReset,
                                     ),
                                   ],
                                 );
@@ -195,7 +267,7 @@ class _CalculateScreenState extends State<CalculateScreen> {
                                     child: SecondaryButton(
                                       label: 'Reset',
                                       icon: Icons.refresh_outlined,
-                                      onPressed: _unfocusAll,
+                                      onPressed: _handleReset,
                                     ),
                                   ),
                                   const SizedBox(width: AppSpacing.sm),
@@ -204,7 +276,7 @@ class _CalculateScreenState extends State<CalculateScreen> {
                                     child: PrimaryButton(
                                       label: 'Calculate',
                                       icon: Icons.calculate_outlined,
-                                      onPressed: _unfocusAll,
+                                      onPressed: _handleCalculate,
                                     ),
                                   ),
                                 ],
