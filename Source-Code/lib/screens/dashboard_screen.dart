@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../theme/app_spacing.dart';
 import '../utils/responsive_padding.dart';
 import '../widgets/dashboard_header.dart';
+import '../widgets/dashboard_summary_grid.dart';
 import '../widgets/empty_state_view.dart';
+import '../widgets/section_heading.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
@@ -21,13 +23,20 @@ class DashboardScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               DashboardHeader(),
+              SizedBox(height: AppSpacing.lg),
+              SectionHeading(
+                title: 'Financial Summary',
+                subtitle: 'Calculated from your latest monthly inputs',
+              ),
+              SizedBox(height: AppSpacing.sm),
+              DashboardSummaryGrid(),
               SizedBox(height: AppSpacing.xl),
               EmptyStateView(
-                icon: Icons.dashboard_outlined,
+                icon: Icons.analytics_outlined,
                 title: 'No Calculations Yet',
                 description:
-                    'Your monthly total food expenditure, food cost ratio, '
-                    'remaining income, and expense breakdown will appear here.',
+                    'Use the Calculate tab to enter your monthly household '
+                    'income, groceries, and dining expenses.',
               ),
             ],
           ),
