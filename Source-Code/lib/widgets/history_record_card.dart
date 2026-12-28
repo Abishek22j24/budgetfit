@@ -13,10 +13,12 @@ class HistoryRecordCard extends StatelessWidget {
     super.key,
     required this.record,
     required this.onTap,
+    this.onDelete,
   });
 
   final FoodCostRecord record;
   final VoidCallback onTap;
+  final VoidCallback? onDelete;
 
   static const FoodCostInterpreterService _interpreter =
       FoodCostInterpreterService();
@@ -130,10 +132,21 @@ class HistoryRecordCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Icon(
-                      Icons.chevron_right,
-                      color: colorScheme.onSurfaceVariant,
-                    ),
+                    if (onDelete != null)
+                      IconButton(
+                        tooltip: 'Delete record',
+                        icon: Icon(
+                          Icons.delete_outline,
+                          color: colorScheme.error,
+                          size: AppSpacing.iconMd - 2,
+                        ),
+                        onPressed: onDelete,
+                      )
+                    else
+                      Icon(
+                        Icons.chevron_right,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
                   ],
                 ),
               ],

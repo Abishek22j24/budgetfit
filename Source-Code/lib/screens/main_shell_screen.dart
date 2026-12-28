@@ -80,6 +80,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
       HistoryScreen(
         refreshToken: _dataVersion,
         onStartCalculation: () => _onDestinationSelected(_calculateTabIndex),
+        onDataChanged: _onDataChanged,
       ),
       const AboutScreen(),
     ];
