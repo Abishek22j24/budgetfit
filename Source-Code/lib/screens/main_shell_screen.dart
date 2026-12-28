@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../core/app_constants.dart';
 import 'about_screen.dart';
@@ -15,19 +15,16 @@ class MainShellScreen extends StatefulWidget {
 
 class _MainShellScreenState extends State<MainShellScreen> {
   int _currentIndex = 0;
+  int _dataVersion = 0;
+
+  static const int _calculateTabIndex = 1;
+  static const int _historyTabIndex = 2;
 
   static const List<String> _titles = [
     AppConstants.appName,
     'Calculate',
     'History',
     'About',
-  ];
-
-  static const List<Widget> _screens = [
-    DashboardScreen(),
-    CalculateScreen(),
-    HistoryScreen(),
-    AboutScreen(),
   ];
 
   static const List<NavigationDestination> _destinations = [
@@ -53,17 +50,36 @@ class _MainShellScreenState extends State<MainShellScreen> {
     ),
   ];
 
+  void _onDataChanged() {
+    setState(() {
+      _dataVersion++;
+    });
+  }
+
   void _onDestinationSelected(int index) {
     if (index == _currentIndex) {
       return;
     }
     setState(() {
       _currentIndex = index;
+      if (index == _historyTabIndex) {
+        _dataVersion++;
+      }
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    final screens = [
+      const DashboardScreen(),
+      CalculateScreen(onRecordSaved: _onDataChanged),
+      HistoryScreen(
+        refreshToken: _dataVersion,
+        onStartCalculation: () => _onDestinationSelected(_calculateTabIndex),
+      ),
+      const AboutScreen(),
+    ];
+
     return Scaffold(
       appBar: AppBar(
         title: Text(_titles[_currentIndex]),
@@ -71,7 +87,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
       body: SafeArea(
         child: IndexedStack(
           index: _currentIndex,
-          children: _screens,
+          children: screens,
         ),
       ),
       bottomNavigationBar: DecoratedBox(

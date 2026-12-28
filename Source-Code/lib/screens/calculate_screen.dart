@@ -15,7 +15,12 @@ import '../widgets/section_heading.dart';
 import 'calculation_result_screen.dart';
 
 class CalculateScreen extends StatefulWidget {
-  const CalculateScreen({super.key});
+  const CalculateScreen({
+    super.key,
+    this.onRecordSaved,
+  });
+
+  final VoidCallback? onRecordSaved;
 
   @override
   State<CalculateScreen> createState() => _CalculateScreenState();
@@ -83,7 +88,10 @@ class _CalculateScreenState extends State<CalculateScreen> {
 
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => CalculationResultScreen(result: result),
+        builder: (_) => CalculationResultScreen(
+          result: result,
+          onSaved: widget.onRecordSaved,
+        ),
       ),
     );
   }
