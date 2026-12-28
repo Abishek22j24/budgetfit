@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/app_constants.dart';
+import '../theme/app_spacing.dart';
 import '../utils/responsive_padding.dart';
 import '../widgets/app_tag_wrap.dart';
 import '../widgets/brand_badge.dart';
@@ -31,7 +32,6 @@ class HomeScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text(AppConstants.appName),
-        centerTitle: false,
       ),
       body: SafeArea(
         child: Center(
@@ -42,14 +42,8 @@ class HomeScreen extends StatelessWidget {
             child: Padding(
               padding: ResponsivePadding.screen(context),
               child: Card(
-                elevation: 0,
-                color: colorScheme.surfaceContainerLow,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                  side: BorderSide(color: colorScheme.outlineVariant),
-                ),
                 child: Padding(
-                  padding: const EdgeInsets.all(28),
+                  padding: const EdgeInsets.all(AppSpacing.xl),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -57,30 +51,26 @@ class HomeScreen extends StatelessWidget {
                       const BrandBadge(
                         icon: Icons.account_balance_wallet_outlined,
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: AppSpacing.lg - 4),
                       Text(
                         AppConstants.appName,
-                        style: theme.textTheme.headlineMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
+                        style: theme.textTheme.headlineMedium,
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: AppSpacing.xs),
                       Text(
                         AppConstants.appSubject,
                         style: theme.textTheme.titleMedium?.copyWith(
-                          color: colorScheme.primary,
-                          fontWeight: FontWeight.w600,
+                          color: colorScheme.secondary,
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: AppSpacing.md),
                       Text(
                         AppConstants.introDescription,
                         style: theme.textTheme.bodyLarge?.copyWith(
                           color: colorScheme.onSurfaceVariant,
-                          height: 1.5,
                         ),
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: AppSpacing.lg),
                       const AppTagWrap(items: _tags),
                     ],
                   ),

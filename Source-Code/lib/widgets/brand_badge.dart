@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_spacing.dart';
+
 class BrandBadge extends StatelessWidget {
   const BrandBadge({
     super.key,
     required this.icon,
-    this.size = 28,
+    this.size = AppSpacing.iconLg,
   });
 
   final IconData icon;
@@ -15,15 +17,15 @@ class BrandBadge extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
-        color: colorScheme.primaryContainer,
-        borderRadius: BorderRadius.circular(14),
+        color: colorScheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
       ),
       child: Icon(
         icon,
         size: size,
-        color: colorScheme.onPrimaryContainer,
+        color: colorScheme.onSecondaryContainer,
       ),
     );
   }

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_spacing.dart';
+
 class AppTagItem {
   const AppTagItem({
     required this.icon,
@@ -21,12 +23,12 @@ class AppTagWrap extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Wrap(
-      spacing: 8,
-      runSpacing: 8,
+      spacing: AppSpacing.xs,
+      runSpacing: AppSpacing.xs,
       children: items
           .map(
             (item) => Chip(
-              avatar: Icon(item.icon, size: 18),
+              avatar: Icon(item.icon, size: AppSpacing.iconSm),
               label: Text(item.label),
             ),
           )
