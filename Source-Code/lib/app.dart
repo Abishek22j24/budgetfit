@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'core/app_constants.dart';
 import 'screens/home_screen.dart';
+import 'theme/app_theme.dart';
 
 class BudgetFitApp extends StatelessWidget {
   const BudgetFitApp({super.key});
@@ -8,23 +10,11 @@ class BudgetFitApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'BUDGETFIT',
+      title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
       themeMode: ThemeMode.system,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF0F766E),
-          brightness: Brightness.light,
-        ),
-      ),
-      darkTheme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF14B8A6),
-          brightness: Brightness.dark,
-        ),
-      ),
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
       home: const HomeScreen(),
     );
   }

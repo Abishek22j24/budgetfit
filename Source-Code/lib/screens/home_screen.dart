@@ -1,7 +1,27 @@
 import 'package:flutter/material.dart';
 
+import '../core/app_constants.dart';
+import '../utils/responsive_padding.dart';
+import '../widgets/app_tag_wrap.dart';
+import '../widgets/brand_badge.dart';
+
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
+
+  static const List<AppTagItem> _tags = [
+    AppTagItem(
+      icon: Icons.category_outlined,
+      label: AppConstants.appDomain,
+    ),
+    AppTagItem(
+      icon: Icons.currency_rupee,
+      label: AppConstants.currencyLabel,
+    ),
+    AppTagItem(
+      icon: Icons.palette_outlined,
+      label: AppConstants.designLabel,
+    ),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -10,15 +30,17 @@ class HomeScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('BUDGETFIT'),
+        title: const Text(AppConstants.appName),
         centerTitle: false,
       ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 640),
+            constraints: const BoxConstraints(
+              maxWidth: AppConstants.maxContentWidth,
+            ),
             child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: ResponsivePadding.screen(context),
               child: Card(
                 elevation: 0,
                 color: colorScheme.surfaceContainerLow,
@@ -32,28 +54,19 @@ class HomeScreen extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: colorScheme.primaryContainer,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Icon(
-                          Icons.account_balance_wallet_outlined,
-                          size: 28,
-                          color: colorScheme.onPrimaryContainer,
-                        ),
+                      const BrandBadge(
+                        icon: Icons.account_balance_wallet_outlined,
                       ),
                       const SizedBox(height: 20),
                       Text(
-                        'BUDGETFIT',
+                        AppConstants.appName,
                         style: theme.textTheme.headlineMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Household Food Cost Ratio',
+                        AppConstants.appSubject,
                         style: theme.textTheme.titleMedium?.copyWith(
                           color: colorScheme.primary,
                           fontWeight: FontWeight.w600,
@@ -61,32 +74,14 @@ class HomeScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        'Track monthly household income and food expenditure '
-                        'across groceries and dining in Indian Rupees (₹).',
+                        AppConstants.introDescription,
                         style: theme.textTheme.bodyLarge?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                           height: 1.5,
                         ),
                       ),
                       const SizedBox(height: 24),
-                      const Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          Chip(
-                            avatar: Icon(Icons.category_outlined, size: 18),
-                            label: Text('Finance'),
-                          ),
-                          Chip(
-                            avatar: Icon(Icons.currency_rupee, size: 18),
-                            label: Text('INR (₹)'),
-                          ),
-                          Chip(
-                            avatar: Icon(Icons.palette_outlined, size: 18),
-                            label: Text('Material 3'),
-                          ),
-                        ],
-                      ),
+                      const AppTagWrap(items: _tags),
                     ],
                   ),
                 ),
