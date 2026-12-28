@@ -1,6 +1,9 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
+import '../models/food_cost_record.dart';
 import '../models/food_cost_result.dart';
+import '../services/calculation_storage_service.dart';
+import '../services/database_service.dart';
 import '../services/food_cost_interpreter_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
@@ -9,25 +12,45 @@ import '../utils/responsive_padding.dart';
 import '../widgets/financial_summary_card.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/ratio_interpretation_card.dart';
+import '../widgets/secondary_button.dart';
 import '../widgets/section_heading.dart';
 
-class CalculationResultScreen extends StatelessWidget {
+class CalculationResultScreen extends StatefulWidget {
   const CalculationResultScreen({
     super.key,
     required this.result,
     this.onBackToCalculator,
+    this.onSaved,
+    this.isAlreadySaved = false,
   });
 
   final FoodCostResult result;
   final VoidCallback? onBackToCalculator;
+  final VoidCallback? onSaved;
+  final bool isAlreadySaved;
 
+  @override
+  State<CalculationResultScreen> createState() =>
+      _CalculationResultScreenState();
+}
+
+class _CalculationResultScreenState extends State<CalculationResultScreen> {
   static const double _maxContentWidth = 880;
   static const FoodCostInterpreterService _interpreter =
       FoodCostInterpreterService();
 
-  void _handleBack(BuildContext context) {
-    if (onBackToCalculator != null) {
-      onBackToCalculator!();
+  bool _isSaving = false;
+  late bool _isSaved;
+
+  @override
+  void initState() {
+    super.initState();
+    _isSaved = widget.isAlreadySaved;
+  }
+
+  void _handleBack() {
+    if (widget.onBackToCalculator != null) {
+      widget.onBackToCalculator!();
       return;
     }
     if (Navigator.of(context).canPop()) {
@@ -35,9 +58,85 @@ class CalculationResultScreen extends StatelessWidget {
     }
   }
 
+  Future<void> _handleSave() async {
+    if (_isSaving || _isSaved) {
+      return;
+    }
+
+    setState(() {
+      _isSaving = true;
+    });
+
+    final messenger = ScaffoldMessenger.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
+
+    try {
+      final record = FoodCostRecord.fromResult(
+        widget.result,
+        calculatedAt: DateTime.now(),
+      );
+      await DatabaseService.instance.insertRecord(record);
+
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _isSaving = false;
+        _isSaved = true;
+      });
+      widget.onSaved?.call();
+
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Calculation saved to local history.'),
+          ),
+        );
+    } on DatabaseStorageException catch (error) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _isSaving = false;
+      });
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            backgroundColor: colorScheme.error,
+            content: Text(
+              error.message,
+              style: TextStyle(color: colorScheme.onError),
+            ),
+          ),
+        );
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _isSaving = false;
+      });
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            backgroundColor: colorScheme.error,
+            content: Text(
+              'Unable to save this calculation right now. Please try again.',
+              style: TextStyle(color: colorScheme.onError),
+            ),
+          ),
+        );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final result = widget.result;
     final remainingAccent =
         result.isOverIncome ? colorScheme.error : AppColors.positive;
     final interpretation = _interpreter.interpret(result.foodCostRatio);
@@ -139,11 +238,59 @@ class CalculationResultScreen extends StatelessWidget {
                   const SizedBox(height: AppSpacing.sm),
                   RatioInterpretationCard(interpretation: interpretation),
                   const SizedBox(height: AppSpacing.lg),
-                  PrimaryButton(
-                    label: 'Back to Calculation',
-                    icon: Icons.arrow_back,
-                    isExpanded: true,
-                    onPressed: () => _handleBack(context),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final isCompact = constraints.maxWidth < 440;
+                      final saveLabel =
+                          _isSaved ? 'Saved' : 'Save Calculation';
+                      final saveIcon = _isSaved
+                          ? Icons.check_circle_outline
+                          : Icons.save_outlined;
+
+                      if (isCompact) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            PrimaryButton(
+                              label: saveLabel,
+                              icon: saveIcon,
+                              isLoading: _isSaving,
+                              isExpanded: true,
+                              onPressed: _isSaved ? null : _handleSave,
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            SecondaryButton(
+                              label: 'Back to Calculation',
+                              icon: Icons.arrow_back,
+                              isExpanded: true,
+                              onPressed: _handleBack,
+                            ),
+                          ],
+                        );
+                      }
+
+                      return Row(
+                        children: [
+                          Expanded(
+                            child: SecondaryButton(
+                              label: 'Back to Calculation',
+                              icon: Icons.arrow_back,
+                              onPressed: _handleBack,
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            flex: 2,
+                            child: PrimaryButton(
+                              label: saveLabel,
+                              icon: saveIcon,
+                              isLoading: _isSaving,
+                              onPressed: _isSaved ? null : _handleSave,
+                            ),
+                          ),
+                        ],
+                      );
+                    },
                   ),
                 ],
               ),
