@@ -7,12 +7,14 @@ class AppTextField extends StatelessWidget {
   const AppTextField({
     super.key,
     this.controller,
+    this.focusNode,
     required this.label,
     this.hint,
     this.helperText,
     this.prefixIcon,
     this.suffixIcon,
     this.prefixText,
+    this.prefixStyle,
     this.keyboardType,
     this.textInputAction,
     this.inputFormatters,
@@ -28,12 +30,14 @@ class AppTextField extends StatelessWidget {
   });
 
   final TextEditingController? controller;
+  final FocusNode? focusNode;
   final String label;
   final String? hint;
   final String? helperText;
   final IconData? prefixIcon;
   final Widget? suffixIcon;
   final String? prefixText;
+  final TextStyle? prefixStyle;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final List<TextInputFormatter>? inputFormatters;
@@ -49,8 +53,11 @@ class AppTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return TextFormField(
       controller: controller,
+      focusNode: focusNode,
       keyboardType: keyboardType,
       textInputAction: textInputAction,
       inputFormatters: inputFormatters,
@@ -67,7 +74,13 @@ class AppTextField extends StatelessWidget {
         labelText: label,
         hintText: hint,
         helperText: helperText,
+        helperMaxLines: 2,
         prefixText: prefixText,
+        prefixStyle: prefixStyle ??
+            theme.textTheme.bodyLarge?.copyWith(
+              color: theme.colorScheme.primary,
+              fontWeight: FontWeight.w700,
+            ),
         prefixIcon: prefixIcon != null
             ? Icon(prefixIcon, size: AppSpacing.iconMd - 4)
             : null,
